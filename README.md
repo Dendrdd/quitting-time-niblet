@@ -12,7 +12,7 @@ A Niblet countdown to the end of the workday. Choose a quitting hour and minute,
 
 ## Status
 
-Initial implementation is in place. Niblet CLI validation, native-resolution preview, and catalog submission are still pending.
+Niblet CLI validation passes and a native-resolution preview has been generated. Catalog submission is pending.
 
 ## Build and preview
 
