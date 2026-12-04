@@ -47,8 +47,9 @@ def get_schema():
     )
 
 
-def _screen(title, timer, footer, color = "#35D7E8"):
+def _screen(title, timer, footer, color = "#35D7E8", delay = 1000):
     return render.Root(
+        delay = delay,
         child = render.Box(
             width = 64,
             height = 32,
@@ -108,51 +109,58 @@ def main(config):
     if not has_workday:
         return _screen("QUITTING TIME!", "--:--:--", "SET A WORKDAY", "#FFD447")
 
-    # Keep the finish state visible for one minute, then count toward the
-    # next selected workday. This also makes the moment readable on-device.
-    today_quit = time.time(
-        year = now.year,
-        month = now.month,
-        day = now.day,
-        hour = hour,
-        minute = minute,
-        second = 0,
-        location = timezone,
-    )
-    if now >= today_quit:
-        since_quit = now - today_quit
-        if since_quit.seconds < 60 and workdays[now.format("Monday")]:
-            return _screen("QUITTING TIME!", "YOU'RE FREE!", "GO ENJOY IT", "#B7F34A")
-
-    next_quit = None
-    for day_offset in range(0, 8):
-        candidate = time.time(
-            year = now.year,
-            month = now.month,
-            day = now.day + day_offset,
+    # Niblet refreshes apps at 30 seconds or longer. Render a 30-frame,
+    # one-second sequence locally so the displayed countdown still ticks
+    # every second between app refreshes.
+    frames = []
+    for second_offset in range(0, 30):
+        frame_now = now + second_offset * time.second
+        today_quit = time.time(
+            year = frame_now.year,
+            month = frame_now.month,
+            day = frame_now.day,
             hour = hour,
             minute = minute,
             second = 0,
             location = timezone,
         )
-        weekday = candidate.format("Monday")
-        if workdays[weekday] and candidate > now:
-            next_quit = candidate
-            break
+        if frame_now >= today_quit:
+            since_quit = frame_now - today_quit
+            if since_quit.seconds < 60 and workdays[frame_now.format("Monday")]:
+                frames.append(_screen("QUITTING TIME!", "YOU'RE FREE!", "GO ENJOY IT", "#B7F34A"))
+                continue
 
-    if next_quit == None:
-        return _screen("QUITTING TIME!", "--:--:--", "CHECK YOUR DAYS", "#FFD447")
+        next_quit = None
+        for day_offset in range(0, 8):
+            candidate = time.time(
+                year = frame_now.year,
+                month = frame_now.month,
+                day = frame_now.day + day_offset,
+                hour = hour,
+                minute = minute,
+                second = 0,
+                location = timezone,
+            )
+            weekday = candidate.format("Monday")
+            if workdays[weekday] and candidate > frame_now:
+                next_quit = candidate
+                break
 
-    remaining = (next_quit - now).seconds
-    hours = remaining // 3600
-    minutes = (remaining % 3600) // 60
-    seconds = remaining % 60
-    countdown = "%02d:%02d:%02d" % (hours, minutes, seconds)
-    footer = "NEXT: %s %d:%02d %s" % (
-        next_quit.format("Mon").upper(),
-        hour_12,
-        minute,
-        "PM" if config.bool("quit_pm", True) else "AM",
-    )
-    return _screen("QUITTING TIME!", countdown, footer)
+        if next_quit == None:
+            frames.append(_screen("QUITTING TIME!", "--:--:--", "CHECK YOUR DAYS", "#FFD447"))
+            continue
+
+        remaining = (next_quit - frame_now).seconds
+        hours = remaining // 3600
+        minutes = (remaining % 3600) // 60
+        seconds = remaining % 60
+        countdown = "%02d:%02d:%02d" % (hours, minutes, seconds)
+        footer = "NEXT: %s %d:%02d %s" % (
+            next_quit.format("Mon").upper(),
+            hour_12,
+            minute,
+            "PM" if config.bool("quit_pm", True) else "AM",
+        )
+        frames.append(_screen("QUITTING TIME!", countdown, footer))
+    return frames
 
