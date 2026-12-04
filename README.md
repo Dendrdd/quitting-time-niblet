@@ -10,6 +10,10 @@ A Niblet countdown to the end of the workday. Choose a quitting hour and minute,
 - Refreshes once per second.
 - Shows a prompt if no workdays are selected.
 
+## Status
+
+Initial implementation is in place. Niblet CLI validation, native-resolution preview, and catalog submission are still pending.
+
 ## Build and preview
 
 With the Niblet CLI installed and authenticated:
