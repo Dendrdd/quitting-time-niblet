@@ -7,7 +7,7 @@ A Niblet countdown to the end of the workday. Choose a quitting hour and minute,
 - Counts down in hours, minutes, and seconds using the selected local time zone.
 - Uses Monday through Friday as the default workweek.
 - Displays “YOU'RE FREE!” for one minute at quitting time, then counts down to the next selected workday.
-- Refreshes once per second.
+- Ticks once per second on the display. Niblet re-renders the app every 30 seconds, and each render supplies a 30-second sequence of one-second frames.
 - Shows a prompt if no workdays are selected.
 
 ## Status
