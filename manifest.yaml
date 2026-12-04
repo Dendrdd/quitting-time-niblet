@@ -1,6 +1,6 @@
 id: quitting-time
 name: Quitting Time!
-summary: A cheerful countdown to the end of your workday
+summary: A countdown to quitting time
 desc: Set a quitting time and workdays, then watch the seconds until you're free.
 author: Dendrdd
 refresh_interval_seconds: 1
