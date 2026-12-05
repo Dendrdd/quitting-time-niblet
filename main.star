@@ -6,6 +6,14 @@ def get_schema():
     return schema.Schema(
         version = "1",
         fields = [
+            schema.Color(
+                id = "countdown_color",
+                name = "Countdown color",
+                desc = "Choose the color used for the countdown digits.",
+                icon = "palette",
+                default = "#FFFFFF",
+                palette = ["#FFFFFF", "#35D7E8", "#FFD447", "#B7F34A", "#FF7A36", "#FF4FA3"],
+            ),
             schema.Text(
                 id = "quit_hour",
                 name = "Quitting hour",
@@ -43,7 +51,32 @@ def get_schema():
         ],
     )
 
-def _screen(title, timer, footer, color = "#35D7E8", delay = 1000):
+def _screen(title, timer, footer_first, footer_second, title_color, timer_color, delay = 1000):
+    children = [
+        render.Text(
+            content = title,
+            font = "CG-pixel-3x5-mono",
+            color = title_color,
+        ),
+        render.Text(
+            content = timer,
+            font = "5x8",
+            color = timer_color,
+        ),
+        render.Text(
+            content = footer_first,
+            font = "CG-pixel-3x5-mono",
+            color = "#A7B0BE",
+        ),
+    ]
+    if footer_second != "":
+        children.append(
+            render.Text(
+                content = footer_second,
+                font = "CG-pixel-3x5-mono",
+                color = "#A7B0BE",
+            ),
+        )
     return render.Root(
         delay = delay,
         child = render.Box(
@@ -51,25 +84,9 @@ def _screen(title, timer, footer, color = "#35D7E8", delay = 1000):
             height = 32,
             color = "#000000",
             child = render.Column(
-                children = [
-                    render.Text(
-                        content = title,
-                        font = "CG-pixel-3x5-mono",
-                        color = color,
-                    ),
-                    render.Text(
-                        content = timer,
-                        font = "5x8",
-                        color = "#FFFFFF",
-                    ),
-                    render.Text(
-                        content = footer,
-                        font = "CG-pixel-3x5-mono",
-                        color = "#A7B0BE",
-                    ),
-                ],
+                children = children,
                 expanded = True,
-                main_align = "center",
+                main_align = "space_evenly",
                 cross_align = "center",
             ),
         ),
@@ -96,6 +113,7 @@ def main(config):
         timezone = location.get("timezone") or timezone
 
     now = time.now().in_location(timezone)
+    countdown_color = config.get("countdown_color") or "#FFFFFF"
     hour_12 = _setting_number(config.get("quit_hour", "5"), 5, 1, 12)
     minute = _setting_number(config.get("quit_minute", "0"), 0, 0, 59)
     hour = hour_12 % 12
@@ -116,7 +134,7 @@ def main(config):
         if workdays[day_name]:
             has_workday = True
     if not has_workday:
-        return _screen("QUITTING TIME!", "--:--:--", "SET A WORKDAY", "#FFD447")
+        return _screen("QUITTING TIME!", "--:--:--", "SET A", "WORKDAY", "#FFD447", countdown_color)
 
     # Niblet refreshes apps at 30 seconds or longer. Render a 30-frame,
     # one-second sequence locally so the displayed countdown still ticks
@@ -136,7 +154,7 @@ def main(config):
         if frame_now >= today_quit:
             since_quit = frame_now - today_quit
             if since_quit.seconds < 60 and workdays[frame_now.format("Monday")]:
-                frames.append(_screen("QUITTING TIME!", "YOU'RE FREE!", "GO ENJOY IT", "#B7F34A"))
+                frames.append(_screen("QUITTING TIME!", "YOU'RE FREE!", "GO ENJOY", "IT", "#B7F34A", countdown_color))
                 continue
 
         next_quit = None
@@ -156,17 +174,18 @@ def main(config):
                 break
 
         if next_quit == None:
-            frames.append(_screen("QUITTING TIME!", "--:--:--", "CHECK YOUR DAYS", "#FFD447"))
+            frames.append(_screen("QUITTING TIME!", "--:--:--", "CHECK YOUR", "DAYS", "#FFD447", countdown_color))
             continue
 
-        # Keep the display to whole seconds, rounded at the midpoint.
+        # Keep the display to whole seconds, rounded up/down at the midpoint.
         remaining = int((next_quit - frame_now).seconds + 0.5)
         hours = remaining // 3600
         minutes = (remaining % 3600) // 60
         seconds = remaining % 60
         countdown = _pad2(hours) + ":" + _pad2(minutes) + ":" + _pad2(seconds)
         period = "PM" if config.bool("quit_pm", True) else "AM"
-        footer = "NEXT: " + next_quit.format("Mon").upper() + " " + str(hour_12) + ":" + _pad2(minute) + " " + period
-        frames.append(_screen("QUITTING TIME!", countdown, footer))
+        footer_first = "NEXT: " + next_quit.format("Mon").upper()
+        footer_second = str(hour_12) + ":" + _pad2(minute) + " " + period
+        frames.append(_screen("QUITTING TIME!", countdown, footer_first, footer_second, "#35D7E8", countdown_color))
     return frames
 
