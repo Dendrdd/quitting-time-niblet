@@ -4,4 +4,4 @@ summary: A countdown to quitting time
 desc: Set a quitting time and workdays, then watch the seconds until you're free.
 author: Dendrdd
 refresh_interval_seconds: 30
-
+app_id: d8c89adf-18ec-4be1-8f4d-62a4731ee397
