@@ -6,6 +6,8 @@ A Niblet countdown to the end of the workday. Choose a quitting hour and minute,
 
 - Counts down in hours, minutes, and seconds using the selected local time zone.
 - Rounds the countdown to the nearest whole second, with no fractional digits.
+- Uses a compact two-line footer for the next workday and quitting time.
+- Includes a countdown color picker with white, cyan, yellow, green, orange, and pink options.
 - Uses Monday through Friday as the default workweek.
 - Displays “YOU'RE FREE!” for one minute at quitting time, then counts down to the next selected workday.
 - Ticks once per second on the display. Niblet re-renders the app every 30 seconds, and each render supplies a 30-second sequence of one-second frames.
@@ -13,7 +15,7 @@ A Niblet countdown to the end of the workday. Choose a quitting hour and minute,
 
 ## Status
 
-Niblet CLI validation passes, revision 2 has been uploaded, and the app is waiting for Niblet's catalog review. It will become public if approved.
+Niblet CLI validation passes, revision 3 has been uploaded, and the app is waiting for Niblet's catalog review. It will become public if approved.
 
 ## Build and preview
 
@@ -37,3 +39,4 @@ niblet apps status .
 ```
 
 Submitting requests a catalog review; it does not mean the app is already public. The listing becomes public after Niblet approves it.
+
