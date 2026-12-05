@@ -12,7 +12,7 @@ A Niblet countdown to the end of the workday. Choose a quitting hour and minute,
 
 ## Status
 
-Niblet CLI validation passes and a native-resolution preview has been generated. Catalog submission is pending.
+Niblet CLI validation passes, revision 1 has been uploaded, and the app is waiting for Niblet's catalog review. It will become public if approved.
 
 ## Build and preview
 
@@ -36,4 +36,3 @@ niblet apps status .
 ```
 
 Submitting requests a catalog review; it does not mean the app is already public. The listing becomes public after Niblet approves it.
-
