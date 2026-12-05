@@ -159,7 +159,8 @@ def main(config):
             frames.append(_screen("QUITTING TIME!", "--:--:--", "CHECK YOUR DAYS", "#FFD447"))
             continue
 
-        remaining = (next_quit - frame_now).seconds
+        # Keep the display to whole seconds, rounded at the midpoint.
+        remaining = int((next_quit - frame_now).seconds + 0.5)
         hours = remaining // 3600
         minutes = (remaining % 3600) // 60
         seconds = remaining % 60
