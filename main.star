@@ -1,3 +1,4 @@
+load("encoding/json.star", "json")
 load("render.star", "render")
 load("schema.star", "schema")
 load("time.star", "time")
@@ -107,10 +108,24 @@ def _pad2(value):
     return text
 
 def main(config):
-    location = config.get("location")
+    raw_location = config.get("location")
+    location = None
+    if type(raw_location) == "string":
+        location = json.decode(raw_location, default = None)
+    elif type(raw_location) == "dict":
+        location = raw_location
+
     timezone = config.get("$tz", "America/Chicago")
-    if location:
+    if type(location) == "dict":
         timezone = location.get("timezone") or timezone
+    valid_timezones = [
+        "America/Anchorage", "America/Chicago", "America/Denver",
+        "America/Detroit", "America/Indiana/Indianapolis", "America/Los_Angeles",
+        "America/New_York", "America/Phoenix", "America/Puerto_Rico",
+        "Pacific/Honolulu",
+    ]
+    if timezone not in valid_timezones:
+        timezone = "America/Chicago"
 
     now = time.now().in_location(timezone)
     countdown_color = config.get("countdown_color") or "#FFFFFF"
