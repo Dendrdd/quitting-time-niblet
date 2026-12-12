@@ -154,37 +154,38 @@ def main(config):
     # Niblet refreshes apps at 30 seconds or longer. Render a 30-frame,
     # one-second sequence locally so the displayed countdown still ticks
     # every second between app refreshes.
-    frames = []
-    for second_offset in range(0, 30):
-        frame_now = now + second_offset * time.second
-        today_quit = time.time(
-            year = frame_now.year,
-            month = frame_now.month,
-            day = frame_now.day,
+    # Build the calendar once per render rather than once per second.
+    # A 30-second render can cross midnight, so include one extra day.
+    candidates = []
+    today_by_date = {}
+    for day_offset in range(0, 9):
+        candidate = time.time(
+            year = now.year,
+            month = now.month,
+            day = now.day + day_offset,
             hour = hour,
             minute = minute,
             second = 0,
             location = timezone,
         )
+        weekday = candidate.format("Monday")
+        today_by_date[candidate.format("2006-01-02")] = (candidate, weekday)
+        if workdays[weekday]:
+            candidates.append(candidate)
+
+    frames = []
+    for second_offset in range(0, 30):
+        frame_now = now + second_offset * time.second
+        today_quit, today_weekday = today_by_date[frame_now.format("2006-01-02")]
         if frame_now >= today_quit:
             since_quit = frame_now - today_quit
-            if since_quit.seconds < 60 and workdays[frame_now.format("Monday")]:
+            if since_quit.seconds < 60 and workdays[today_weekday]:
                 frames.append(_screen("QUITTING TIME!", "YOU'RE FREE!", "GO ENJOY", "IT", "#B7F34A", countdown_color))
                 continue
 
         next_quit = None
-        for day_offset in range(0, 8):
-            candidate = time.time(
-                year = frame_now.year,
-                month = frame_now.month,
-                day = frame_now.day + day_offset,
-                hour = hour,
-                minute = minute,
-                second = 0,
-                location = timezone,
-            )
-            weekday = candidate.format("Monday")
-            if workdays[weekday] and candidate > frame_now:
+        for candidate in candidates:
+            if candidate > frame_now:
                 next_quit = candidate
                 break
 
